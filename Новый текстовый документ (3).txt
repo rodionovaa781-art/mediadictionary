@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный медиасловарь — Историзмы и Архаизмы</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        parchment: '#FAF7F2',
+                        cream: '#F3EDE2',
+                        ink: '#24201D',
+                        burgundy: '#7A2021',
+                        burgundyDark: '#5C1617',
+                        slateDeep: '#2C3E50',
+                        emeraldDeep: '#1E5631',
+                        goldAccent: '#B58938'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF7F2;
+            color: #24201D;
+        }
+        .dictionary-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .dictionary-card:hover {
+            box-shadow: 0 12px 28px -8px rgba(36, 32, 29, 0.12);
+        }
+        .highlight-word {
+            background-color: #FDE68A;
+            padding: 0 4px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: #7A2021;
+        }
+        /* Плавное появление модальных окон */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Верхняя шапка -->
+    <header class="bg-ink text-parchment border-b-4 border-burgundy shadow-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-burgundy flex items-center justify-center text-parchment font-serif text-2xl font-bold shadow-inner border border-goldAccent/40">
+                    Ъ
+                </div>
+                <div>
+                    <h1 class="font-serif text-2xl sm:text-3xl font-bold tracking-wide text-parchment leading-tight">
+                        Интерактивный медиасловарь
+                    </h1>
+                    <p class="text-xs sm:text-sm text-stone-300">
+                        Лексика русского языка: историзмы и архаизмы
+                    </p>
+                </div>
+            </div>
+
+            <!-- Переключатель режимов и добавление слова -->
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <button id="tabDictBtn" onclick="switchMode('dictionary')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold bg-burgundy text-white shadow transition">
+                    📖 Словарь
+                </button>
+                <button id="tabQuizBtn" onclick="switchMode('quiz')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold bg-stone-800 text-stone-200 hover:bg-stone-700 transition">
+                    🎯 Проверь себя
+                </button>
+                <button onclick="openSectionManagerModal()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold bg-stone-800 text-stone-200 hover:bg-stone-700 transition">
+                    🗂️ Разделы
+                </button>
+                <button onclick="openAddModal()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold bg-goldAccent/90 hover:bg-goldAccent text-ink shadow transition">
+                    + Добавить слово
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-grow w-full">
+
+        <!-- Блок теории перед словарными статьями -->
+        <section class="mb-8 bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden">
+            <div class="bg-cream px-5 py-3.5 border-b border-stone-200 flex items-center justify-between cursor-pointer" onclick="toggleTheory()">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-burgundy text-lg">📜</span>
+                    <h2 class="font-serif text-xl sm:text-2xl font-bold text-ink">
+                        Теоретическая справка: разряды лексики по степени устарелости и употребительности
+                    </h2>
+                </div>
+                <button id="theoryToggleIcon" class="text-sm font-medium text-burgundy hover:underline px-2 py-1 rounded-lg">
+                    Свернуть ▲
+                </button>
+            </div>
+
+            <div id="theoryContent" class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Карточка: Историзмы -->
+                <div class="bg-parchment/80 rounded-xl p-5 border-l-4 border-burgundy relative">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider bg-burgundy/10 text-burgundy">
+                            Понятие I • истор.
+                        </span>
+                        <span class="text-xs text-stone-500">Исчезла сама реалия</span>
+                    </div>
+                    <p class="text-sm sm:text-base leading-relaxed text-ink">
+                        <strong class="font-serif text-xl text-burgundy">Историзмы</strong> – это слова, обозначающие исчезнувшие из современной жизни предметы, явления, ставшие неактуальными понятия, например:
+                        <button type="button" onclick="showQuickNote('кольчуга')" class="inline-flex items-center font-semibold text-burgundy underline decoration-dotted underline-offset-4 hover:text-burgundyDark cursor-pointer mx-0.5">
+                            кольчуга
+                        </button>,
+                        <button type="button" onclick="showQuickNote('барщина')" class="inline-flex items-center font-semibold text-burgundy underline decoration-dotted underline-offset-4 hover:text-burgundyDark cursor-pointer mx-0.5">
+                            барщина
+                        </button>.
+                    </p>
+                    <p class="mt-2.5 text-xs text-stone-600">
+                        💡 <em>Важно:</em> у историзмов нет точных современных синонимов — их значение объясняется описательно.
+                    </p>
+                </div>
+
+                <!-- Карточка: Архаизмы -->
+                <div class="bg-parchment/80 rounded-xl p-5 border-l-4 border-slateDeep relative">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider bg-slateDeep/10 text-slateDeep">
+                            Понятие II • арх.
+                        </span>
+                        <span class="text-xs text-stone-500">Заменилось само слово</span>
+                    </div>
+                    <p class="text-sm sm:text-base leading-relaxed text-ink">
+                        <strong class="font-serif text-xl text-slateDeep">Архаизмы</strong> – это устаревшие названия существующих и в современности явлений и понятий, для обозначения которых возникли другие, современные названия, например:
+                        <button type="button" onclick="showQuickNote('ланиты')" class="inline-flex items-center font-semibold text-slateDeep underline decoration-dotted underline-offset-4 hover:opacity-80 cursor-pointer mx-0.5">
+                            ланиты
+                        </button> — щёки,
+                        <button type="button" onclick="showQuickNote('десница')" class="inline-flex items-center font-semibold text-slateDeep underline decoration-dotted underline-offset-4 hover:opacity-80 cursor-pointer mx-0.5">
+                            десница
+                        </button> — правая рука.
+                    </p>
+                    <p class="mt-2.5 text-xs text-stone-600">
+                        💡 <em>Важно:</em> к любому архаизму можно подобрать современное слово-синоним.
+                    </p>
+                </div>
+
+                <!-- Всплывающая интерактивная подсказка по примерам из теории -->
+                <div id="quickNoteBanner" class="hidden md:col-span-2 bg-amber-50 border border-amber-300 rounded-xl p-4 flex items-start justify-between gap-4 animate-fade-in">
+                    <div class="text-sm text-amber-950" id="quickNoteText"></div>
+                    <button onclick="document.getElementById('quickNoteBanner').classList.add('hidden')" class="text-amber-800 hover:text-amber-950 font-bold text-sm px-2">✕</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- РЕЖИМ 1: СЛОВАРЬ -->
+        <div id="dictionaryModeView">
+            <!-- Панель поиска и фильтров -->
+            <section class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 mb-6 shadow-sm space-y-4">
+                <div class="flex flex-col lg:flex-row gap-3">
+                    <!-- Строка поиска -->
+                    <div class="relative flex-grow">
+                        <span class="absolute inset-y-0 left-3.5 flex items-center text-stone-400">🔍</span>
+                        <input
+                            type="text"
+                            id="searchInput"
+                            oninput="applyFilters()"
+                            placeholder="Поиск по слову, толкованию или примеру (например: есаул, ланиты, щёки)..."
+                            class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-stone-300 bg-parchment/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-burgundy/40 focus:border-burgundy text-sm sm:text-base"
+                        >
+                        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-3 flex items-center text-stone-400 hover:text-ink text-sm">
+                            ✕
+                        </button>
+                    </div>
+
+                    <!-- Фильтр по типу лексики -->
+                    <div class="flex flex-wrap rounded-xl bg-cream p-1 border border-stone-200 shrink-0 gap-1">
+                        <button onclick="setTypeFilter('all')" data-type="all" class="type-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-ink shadow-sm transition">
+                            Все слова
+                        </button>
+                        <button onclick="setTypeFilter('истор.')" data-type="истор." class="type-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-600 hover:text-ink transition">
+                            Историзмы
+                        </button>
+                        <button onclick="setTypeFilter('арх.')" data-type="арх." class="type-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-600 hover:text-ink transition">
+                            Архаизмы
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Фильтр по тематическим разделам + счетчик -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-stone-100">
+                    <div class="flex flex-wrap items-center gap-2" id="sectionFiltersContainer">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-stone-400 mr-1">Разделы:</span>
+                        <!-- Кнопки разделов генерируются через JS -->
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3 text-xs text-stone-500">
+                        <span id="saveStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium">
+                            💾 Сохранено
+                        </span>
+                        <span id="entriesCountLabel">Показано статей: 0</span>
+                        <button type="button" onclick="downloadDictionaryFile()" class="text-burgundy hover:underline font-medium" title="Скачать резервную копию словаря в файл .json">
+                            ⬇️ Сохранить файл
+                        </button>
+                        <label class="cursor-pointer text-burgundy hover:underline font-medium" title="Загрузить сохранённый словарь из файла .json">
+                            ⬆️ Открыть файл
+                            <input type="file" id="importJsonFileInput" accept="application/json,.json" class="hidden" onchange="importDictionaryFile(event)">
+                        </label>
+                        <button type="button" onclick="exportDictionaryJSON()" class="text-stone-600 hover:text-ink font-medium" title="Скопировать JSON-базу словаря в буфер обмена">
+                            📋 Копировать JSON
+                        </button>
+                        <button type="button" onclick="resetStorageData()" class="text-stone-500 hover:text-burgundy font-medium" title="Сбросить данные к исходному состоянию">
+                            ↺ Сброс
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Сетка словарных статей -->
+            <div id="entriesContainer" class="space-y-6">
+                <!-- Карточки рендерятся динамически -->
+            </div>
+
+            <!-- Пустое состояние при поиске -->
+            <div id="emptyState" class="hidden bg-white rounded-2xl border border-stone-200 p-10 text-center">
+                <p class="font-serif text-2xl font-bold text-ink mb-2">Словарные статьи не найдены</p>
+                <p class="text-sm text-stone-500 mb-4">Попробуйте изменить поисковый запрос или сбросить выбранные фильтры.</p>
+                <button onclick="resetAllFilters()" class="px-4 py-2 rounded-xl bg-burgundy text-white text-sm font-medium hover:bg-burgundyDark transition">
+                    Сбросить фильтры
+                </button>
+            </div>
+        </div>
+
+        <!-- РЕЖИМ 2: ИНТЕРАКТИВНЫЙ ТРЕНАЖЁР -->
+        <div id="quizModeView" class="hidden">
+            <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="px-3 py-1 rounded-full bg-cream text-ink text-xs font-semibold">
+                        Самопроверка знаний
+                    </span>
+                    <span id="quizScoreBadge" class="text-sm font-semibold text-burgundy">
+                        Счёт: 0 / 0
+                    </span>
+                </div>
+
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-ink mb-2">
+                    Определите разряд слова
+                </h3>
+                <p class="text-sm text-stone-600 mb-6">
+                    Прочитайте слово и его значение, затем выберите, относится ли оно к <strong>историзмам</strong> или <strong>архаизмам</strong>.
+                </p>
+
+                <div id="quizCardBox" class="bg-parchment rounded-2xl p-6 border border-stone-200 mb-6">
+                    <div class="text-xs uppercase tracking-wider text-stone-500 mb-1" id="quizWordSection">Раздел: Чины</div>
+                    <div class="font-serif text-3xl sm:text-4xl font-bold text-burgundy mb-3" id="quizWordTitle">ЕСАУ́Л</div>
+                    <p class="text-sm sm:text-base text-ink leading-relaxed" id="quizWordDef">
+                        Помощник войскового атамана; казачий офицерский чин.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5" id="quizButtonsBox">
+                    <button onclick="answerQuiz('истор.')" class="p-4 rounded-xl border-2 border-burgundy/30 bg-white hover:bg-burgundy hover:text-white hover:border-burgundy text-left transition group">
+                        <div class="font-bold text-sm mb-0.5">Историзм (истор.)</div>
+                        <div class="text-xs text-stone-500 group-hover:text-stone-200">Предмет или чин исчез из жизни</div>
+                    </button>
+                    <button onclick="answerQuiz('арх.')" class="p-4 rounded-xl border-2 border-slateDeep/30 bg-white hover:bg-slateDeep hover:text-white hover:border-slateDeep text-left transition group">
+                        <div class="font-bold text-sm mb-0.5">Архаизм (арх.)</div>
+                        <div class="text-xs text-stone-500 group-hover:text-stone-200">Есть современный синоним</div>
+                    </button>
+
+                </div>
+
+                <div id="quizFeedback" class="hidden rounded-xl p-4 mb-4 text-sm"></div>
+
+                <div class="flex justify-end">
+                    <button id="nextQuizBtn" onclick="nextQuizQuestion()" class="hidden px-5 py-2.5 rounded-xl bg-ink text-white text-sm font-semibold hover:bg-stone-800 transition">
+                        Следующее слово →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Подвал -->
+    <footer class="bg-cream border-t border-stone-200 py-5 mt-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
+            <p>Интерактивный медиасловарь • Учебный лексикографический проект</p>
+            <p>Нажмите на любую иллюстрацию в карточке, чтобы рассмотреть детали крупно</p>
+        </div>
+    </footer>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Увеличение иллюстрации (Lightbox) -->
+    <div id="imageLightbox" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeLightbox(event)">
+        <div class="relative max-w-4xl w-full bg-ink rounded-2xl overflow-hidden shadow-2xl border border-stone-700 animate-fade-in" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-4 py-3 bg-stone-900 text-parchment border-b border-stone-800">
+                <span id="lightboxCaption" class="text-sm font-medium">Иллюстрация</span>
+                <button onclick="closeLightbox()" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-burgundy text-white text-sm transition">
+                    Закрыть ✕
+                </button>
+            </div>
+            <div class="p-2 sm:p-4 flex items-center justify-center bg-stone-950 max-h-[80vh]">
+                <img id="lightboxImg" src="" alt="" class="max-h-[72vh] w-auto object-contain rounded-lg">
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Добавление новой словарной статьи -->
+    <div id="addWordModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto" onclick="closeAddModal(event)">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-stone-200 my-8 animate-fade-in" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-200 mb-4">
+                <h3 class="font-serif text-2xl font-bold text-ink">Новая словарная статья</h3>
+                <button onclick="closeAddModal()" class="text-stone-400 hover:text-ink text-lg font-bold px-2">✕</button>
+            </div>
+
+            <form id="addWordForm" onsubmit="handleAddWord(event)" class="space-y-4 text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-ink mb-1">Заголовочное слово *</label>
+                        <input type="text" id="newHeadword" required placeholder="Например: СО́ТНИК или ЩЁКИ" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-burgundy focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-ink mb-1">Транскрипция и грамматика</label>
+                        <input type="text" id="newGrammar" placeholder="[со́тник], -а, м." class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-burgundy focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-ink mb-1">Раздел словаря *</label>
+                        <input type="text" id="newSection" required value="Чины" list="sectionSuggestions" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-burgundy focus:outline-none">
+                        <datalist id="sectionSuggestions">
+                            <option value="Чины">
+                            <option value="Быт и одежда">
+                            <option value="Части тела">
+                            <option value="Оружие и доспехи">
+                            <option value="Природа и явления">
+                        </datalist>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-ink mb-1">Помета (разряд) *</label>
+                        <select id="newType" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-burgundy focus:outline-none bg-white">
+                            <option value="истор.">истор. (Историзм)</option>
+                            <option value="арх.">арх. (Архаизм)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-ink mb-1">Толкование значения *</label>
+                    <textarea id="newDefinition" required rows="3" placeholder="Дайте точное лексическое значение слова..." class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-burgundy focus:outline-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-ink mb-1">Пример употребления (цитата)</label>
+                        <input type="text" id="newExample" placeholder="Цитата из художественного или исторического текста..." class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-burgundy focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-ink mb-1">Источник цитаты</label>
+                        <input type="text" id="newExampleSource" placeholder="Автор, произведение" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-burgundy focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-ink mb-1">Иллюстрации (можно выбрать сразу несколько файлов)</label>
+                    <input type="file" id="newImageFile" accept="image/*" multiple class="w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-cream file:text-ink hover:file:bg-stone-200">
+                    <input type="text" id="newImageCaption" placeholder="Общая подпись к иллюстрациям (необязательно)" class="mt-2 w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-burgundy focus:outline-none">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-stone-100">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl border border-stone-300 text-stone-700 hover:bg-stone-50">
+                        Отмена
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-burgundy text-white font-semibold hover:bg-burgundyDark shadow">
+                        Сохранить в словарь
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Редактирование словарной статьи -->
+    <div id="editWordModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto" onclick="closeEditModal(event)">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-stone-200 my-8 animate-fade-in" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-200 mb-4">
+                <h3 class="font-serif text-2xl font-bold text-ink">Изменить словарную статью</h3>
+                <button onclick="closeEditModal()" class="text-stone-400 hover:text-ink text-lg font-bold px-2">✕</button>
+            </div>
+
+            <form id="editWordForm" onsubmit="handleEditWord(event)" class="space-y-4 text-sm">
+                <input type="hidden" id="editEntryId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-ink mb-1">Заголовочное слово *</label>
+                        <input type="text" id="editHeadword" required class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-burgundy focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-ink mb-1">Транскрипция и грамматика</label>
+                        <input type="text" id="editGrammar" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-burgundy focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-ink mb-1">Раздел словаря *</label>
+                        <input type="text" id="editSection" required list="sectionSuggestions" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-burgundy focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-ink mb-1">Помета (разряд) *</label>
+                        <select id="editType" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-burgundy focus:outline-none bg-white">
+                            <option value="истор.">истор. (Историзм)</option>
+                            <option value="арх.">арх. (Архаизм)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-ink mb-1">Толкование значения *</label>
+                    <textarea id="editDefinition" required rows="3" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-burgundy focus:outline-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-ink mb-1">Пример употребления (цитата)</label>
+                        <input type="text" id="editExample" placeholder="Цитата..." class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-burgundy focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-ink mb-1">Источник цитаты</label>
+                        <input type="text" id="editExampleSource" placeholder="Автор, произведение" class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:border-burgundy focus:outline-none">
+                    </div>
+                </div>
+
+                <div id="editImagesSection" class="bg-parchment/80 rounded-xl p-3.5 border border-stone-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="block font-semibold text-ink">Подписи к иллюстрациям</label>
+                        <span class="text-xs text-stone-500">Отображаются под фото и в вкладках карточки</span>
+                    </div>
+                    <div id="editImageCaptionsList" class="space-y-2"></div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-stone-100">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl border border-stone-300 text-stone-700 hover:bg-stone-50">
+                        Отмена
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-burgundy text-white font-semibold hover:bg-burgundyDark shadow">
+                        Сохранить изменения
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Подтверждение удаления словарной статьи -->
+    <div id="deleteWordModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeDeleteModal(event)">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200 animate-fade-in" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-200 mb-4">
+                <h3 class="font-serif text-2xl font-bold text-ink">Удаление словарной статьи</h3>
+                <button onclick="closeDeleteModal()" class="text-stone-400 hover:text-ink text-lg font-bold px-2">✕</button>
+            </div>
+            <p class="text-sm sm:text-base text-ink mb-2">
+                Вы действительно хотите удалить статью <strong id="deleteWordTitle" class="text-burgundy">«СЛОВО»</strong> из словаря?
+            </p>
+            <p class="text-xs text-stone-500 mb-5">
+                Действие сохранится в браузере. Вернуть исходные статьи всегда можно кнопкой «↺ Сброс данных».
+            </p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl border border-stone-300 text-sm text-stone-700 hover:bg-stone-50 transition">
+                    Отмена
+                </button>
+                <button type="button" onclick="confirmDeleteWord()" class="px-5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-sm font-semibold shadow transition">
+                    Удалить статью
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Управление и удаление разделов -->
+    <div id="sectionManagerModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto" onclick="closeSectionManagerModal(event)">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-stone-200 my-8 animate-fade-in" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-200 mb-4">
+                <h3 class="font-serif text-2xl font-bold text-ink">Разделы словаря</h3>
+                <button onclick="closeSectionManagerModal()" class="text-stone-400 hover:text-ink text-lg font-bold px-2">✕</button>
+            </div>
+
+            <form onsubmit="handleCreateSection(event)" class="flex gap-2 mb-5">
+                <input
+                    type="text"
+                    id="newSectionNameInput"
+                    required
+                    placeholder="Название нового раздела (например: Одежда)..."
+                    class="flex-grow px-3 py-2 rounded-xl border border-stone-300 focus:border-burgundy focus:outline-none text-sm"
+                >
+                <button type="submit" class="px-4 py-2 rounded-xl bg-burgundy text-white text-sm font-semibold hover:bg-burgundyDark transition shrink-0">
+                    + Создать
+                </button>
+            </form>
+
+            <div id="sectionsManagerList" class="space-y-2.5 max-h-[55vh] overflow-y-auto pr-1"></div>
+
+            <div id="deleteSectionOptionsBox" class="hidden mt-4 p-4 rounded-xl bg-rose-50 border border-rose-200 space-y-3 text-sm">
+                <div class="font-semibold text-rose-950">
+                    Удаление раздела <span id="targetDeleteSectionLabel" class="underline"></span> (<span id="targetDeleteSectionCount">0</span> статей)
+                </div>
+                <div class="space-y-2 text-xs text-rose-900">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="deleteSectionMode" value="move" checked onchange="toggleMoveSectionSelect()">
+                        <span>Перенести статьи в другой раздел:</span>
+                    </label>
+                    <select id="moveTargetSectionSelect" class="w-full px-3 py-1.5 rounded-lg border border-rose-300 bg-white text-ink text-xs"></select>
+                    <label class="flex items-center gap-2 cursor-pointer pt-1">
+                        <input type="radio" name="deleteSectionMode" value="delete_entries" onchange="toggleMoveSectionSelect()">
+                        <span>Удалить раздел вместе со всеми его статьями</span>
+                    </label>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="cancelSectionDeletion()" class="px-3 py-1.5 rounded-lg border border-rose-300 bg-white text-rose-900 text-xs font-medium">
+                        Отмена
+                    </button>
+                    <button type="button" onclick="confirmSectionDeletion()" class="px-4 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold">
+                        Подтвердить удаление
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Конфигурация общей облачной базы Firebase Firestore (опционально для общей базы всех пользователей) -->
+    <script>
+        window.FIREBASE_CONFIG = {
+            apiKey: "",
+            authDomain: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+    </script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const cfg = window.FIREBASE_CONFIG || {};
+        const hasFirebaseConfig = Boolean(cfg.apiKey && cfg.projectId);
+
+        if (hasFirebaseConfig) {
+            try {
+                const app = initializeApp(cfg);
+                const db = getFirestore(app);
+                const stateDocRef = doc(db, "media_dictionary", "main_state");
+                let isApplyingRemote = false;
+
+                window.cloudSync = {
+                    enabled: true,
+                    async pushState(entries, sections) {
+                        if (isApplyingRemote) return;
+                        try {
+                            await setDoc(stateDocRef, {
+                                entries: JSON.parse(JSON.stringify(entries)),
+                                sections: Array.from(new Set(sections)),
+                                updatedAt: new Date().toISOString()
+                            }, { merge: true });
+                            if (typeof window.updateSaveBadge === 'function') {
+                                window.updateSaveBadge('☁️ Сохранено в облаке');
+                            }
+                        } catch (err) {
+                            console.warn('Firestore write error:', err);
+                            if (typeof window.updateSaveBadge === 'function') {
+                                window.updateSaveBadge('⚠️ Ошибка облака');
+                            }
+                        }
+                    },
+                    async pullOnce() {
+                        try {
+                            const snap = await getDoc(stateDocRef);
+                            if (snap.exists()) {
+                                return snap.data();
+                            }
+                        } catch (err) {
+                            console.warn('Firestore read error:', err);
+                        }
+                        return null;
+                    },
+                    subscribe(onRemoteData) {
+                        return onSnapshot(stateDocRef, (snap) => {
+                            if (!snap.exists()) return;
+                            const data = snap.data();
+                            isApplyingRemote = true;
+                            try {
+                                onRemoteData(data);
+                            } finally {
+                                setTimeout(() => { isApplyingRemote = false; }, 120);
+                            }
+                        }, (err) => {
+                            console.warn('Firestore snapshot error:', err);
+                        });
+                    }
+                };
+
+                if (typeof window.onCloudBridgeReady === 'function') {
+                    window.onCloudBridgeReady();
+                }
+            } catch (e) {
+                console.warn('Firebase init error:', e);
+                window.cloudSync = { enabled: false };
+            }
+        } else {
+            window.cloudSync = { enabled: false };
+        }
+    </script>
+
+    <!-- Уведомление (Toast) вместо alert() -->
+    <div id="toastNotification" class="hidden fixed bottom-5 right-5 z-50 bg-ink text-parchment px-4 py-3 rounded-xl shadow-xl border border-stone-700 text-sm flex items-center gap-2 animate-fade-in">
+        <span id="toastIcon">✅</span>
+        <span id="toastMessage">Действие выполнено</span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'interactive_media_dictionary_v18_entries';
+        const SECTIONS_STORAGE_KEY = 'interactive_media_dictionary_v18_sections';
+        const DB_NAME = 'InteractiveMediaDictionaryDB';
+        const DB_STORE = 'dictionary_state';
+
+        // Исходная база словарных статей
+        const defaultDictionaryEntries = [
+            {
+                id: "esaul",
+                section: "Чины",
+                type: "истор.",
+                headword: "ЕСАУ́Л",
+                plainWord: "Есаул",
+                grammar: "[йисау́л], -а, мн. -ы, м.",
+                definition: "Помощник войскового атамана, исполнитель решений круга и приказаний атамана в походах; в новое время — казачий офицерский чин (соответствовал капитану в пехоте и ротмистру в кавалерии).",
+                example: "«Есаулу Товкачу передал свою власть вместе с крепким наказом...»",
+                exampleSource: "Н. В. Гоголь, «Тарас Бульба»",
+                highlightToken: "",
+                related: [],
+                images: []
+            }
+        ];
+
+        let customSectionsList = loadSectionsFromStorage();
+        let dictionaryEntries = loadDictionaryFromStorage();
+
+        // Справочные заметки для кликабельных примеров в теоретическом блоке
+        const theoryQuickNotes = {
+            'кольчуга': '<strong>Кольчуга (истор.)</strong> — старинный воинский защитный доспех в виде рубахи из металлических колец. Предмет вышел из употребления, поэтому слово стало историзмом.',
+            'барщина': '<strong>Барщина (истор.)</strong> — даровой принудительный труд зависимого крестьянина в хозяйстве помещика. Явление исчезло после отмены крепостного права.',
+            'ланиты': '<strong>Ланиты (арх.)</strong> — устаревшее название щёк. Сама часть лица никуда не исчезла, изменилось только слово (совр. <em>щёки</em>).',
+            'десница': '<strong>Десница (арх.)</strong> — устаревшее обозначение правой руки (совр. <em>правая рука</em>). Используется в высоком, торжественном стиле.'
+        };
+
+        // Состояние фильтров
+        let currentTypeFilter = 'all';
+        let currentSectionFilter = 'all';
+        let activeImageTab = {}; // хранит активный индекс фото для каждой карточки
+
+        // Состояние викторины
+        let quizIndex = 0;
+        let quizScore = 0;
+        let quizTotal = 0;
+        let quizAnswered = false;
+
+        // Загрузка и сохранение в localStorage браузера
+                // Сортировка словарных статей строго по русскому алфавиту (без знаков ударения)
+        function normalizeSortWord(str = '') {
+            return String(str)
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[́]/g, '')
+                .trim();
+        }
+
+        function sortDictionaryAlphabetically(entries, bySectionFirst = false) {
+            if (!Array.isArray(entries)) return [];
+            const collator = new Intl.Collator('ru', { sensitivity: 'variant', numeric: true });
+            const getSortKey = (item) => normalizeSortWord((item && (item.plainWord || item.headword || '')) || '').toLowerCase();
+            return [...entries].sort((a, b) => {
+                if (bySectionFirst) {
+                    const secCmp = collator.compare(((a && a.section) || '').trim(), ((b && b.section) || '').trim());
+                    if (secCmp !== 0) return secCmp;
+                }
+                const wordCmp = collator.compare(getSortKey(a), getSortKey(b));
+                if (wordCmp !== 0) return wordCmp;
+                return collator.compare(((a && a.section) || '').trim(), ((b && b.section) || '').trim());
+            });
+        }
+
+function openDictionaryDB() {
+            return new Promise((resolve) => {
+                if (!('indexedDB' in window)) {
+                    resolve(null);
+                    return;
+                }
+                try {
+                    const req = indexedDB.open(DB_NAME, 1);
+                    req.onupgradeneeded = function (event) {
+                        const db = event.target.result;
+                        if (!db.objectStoreNames.contains(DB_STORE)) {
+                            db.createObjectStore(DB_STORE);
+                        }
+                    };
+                    req.onsuccess = function () {
+                        resolve(req.result);
+                    };
+                    req.onerror = function () {
+                        resolve(null);
+                    };
+                } catch (e) {
+                    resolve(null);
+                }
+            });
+        }
+
+        async function saveStateToIndexedDB(entries, sections) {
+            try {
+                const db = await openDictionaryDB();
+                if (!db) return;
+                const tx = db.transaction(DB_STORE, 'readwrite');
+                const store = tx.objectStore(DB_STORE);
+                store.put(JSON.parse(JSON.stringify(entries)), 'entries');
+                store.put(Array.from(new Set(sections)), 'sections');
+            } catch (e) {
+                console.warn('IndexedDB save warning:', e);
+            }
+        }
+
+        async function loadStateFromIndexedDB() {
+            try {
+                const db = await openDictionaryDB();
+                if (!db) return null;
+                return await new Promise((resolve) => {
+                    const tx = db.transaction(DB_STORE, 'readonly');
+                    const store = tx.objectStore(DB_STORE);
+                    const reqEntries = store.get('entries');
+                    const reqSections = store.get('sections');
+                    let done = 0;
+                    const result = {};
+                    const checkDone = () => {
+                        done++;
+                        if (done === 2) resolve(result);
+                    };
+                    reqEntries.onsuccess = () => {
+                        result.entries = reqEntries.result;
+                        checkDone();
+                    };
+                    reqEntries.onerror = checkDone;
+                    reqSections.onsuccess = () => {
+                        result.sections = reqSections.result;
+                        checkDone();
+                    };
+                    reqSections.onerror = checkDone;
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function normalizeEntriesArray(parsed) {
+            if (!Array.isArray(parsed)) return null;
+            parsed.forEach(item => {
+                if (item) {
+                    if (item.type !== 'истор.' && item.type !== 'арх.') {
+                        item.type = 'арх.';
+                    }
+                    item.section = String(item.section || 'Без раздела').trim() || 'Без раздела';
+                    item.highlightToken = '';
+                    if (item.id === 'esaul' && Array.isArray(item.images)) {
+                        item.images = item.images.filter(img => {
+                            if (!img) return false;
+                            const cap = String(img.caption || '');
+                            return !(cap.includes("Портрет есаула") || cap.includes("Погон есаула"));
+                        });
+                    }
+                }
+            });
+            return sortDictionaryAlphabetically(parsed);
+        }
+
+        function loadSectionsFromStorage() {
+            try {
+                const savedSec = localStorage.getItem(SECTIONS_STORAGE_KEY);
+                if (savedSec !== null) {
+                    const parsed = JSON.parse(savedSec);
+                    if (Array.isArray(parsed)) {
+                        return parsed.map(s => String(s || '').trim()).filter(Boolean);
+                    }
+                }
+            } catch (e) {}
+            return ['Чины'];
+        }
+
+        function loadDictionaryFromStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved !== null) {
+                    const parsed = JSON.parse(saved);
+                    const normalized = normalizeEntriesArray(parsed);
+                    if (normalized) return normalized;
+                }
+            } catch (e) {
+                console.warn('Не удалось прочитать localStorage:', e);
+            }
+            return sortDictionaryAlphabetically(JSON.parse(JSON.stringify(defaultDictionaryEntries)));
+        }
+
+        function updateSaveBadge(text = '💾 Сохранено') {
+            const badge = document.getElementById('saveStatusBadge');
+            if (!badge) return;
+            badge.textContent = text;
+        }
+
+        function saveDictionaryToStorage() {
+            const allSections = Array.from(new Set([
+                ...customSectionsList,
+                ...dictionaryEntries.map(e => e.section).filter(Boolean)
+            ]));
+            customSectionsList = allSections;
+
+            try {
+                localStorage.setItem(SECTIONS_STORAGE_KEY, JSON.stringify(allSections));
+            } catch (e) {}
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(dictionaryEntries));
+                updateSaveBadge(window.cloudSync && window.cloudSync.enabled ? '☁️ Синхронизация...' : '💾 Локально (браузер)');
+            } catch (e) {
+                try {
+                    const lightweight = dictionaryEntries.map(entry => ({
+                        ...entry,
+                        images: (entry.images || []).map(img => ({
+                            ...img,
+                            url: img && img.url && img.url.length > 200000 ? '' : (img ? img.url : '')
+                        }))
+                    }));
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(lightweight));
+                } catch (e2) {}
+                updateSaveBadge(window.cloudSync && window.cloudSync.enabled ? '☁️ Синхронизация...' : '💾 Локально (IndexedDB)');
+            }
+
+            saveStateToIndexedDB(dictionaryEntries, allSections);
+
+            if (window.cloudSync && window.cloudSync.enabled && typeof window.cloudSync.pushState === 'function') {
+                window.cloudSync.pushState(dictionaryEntries, allSections);
+            }
+        }
+
+        function applyCloudRemoteState(data) {
+            if (!data) return;
+            let changed = false;
+            if (Array.isArray(data.entries)) {
+                const normalizedRemote = normalizeEntriesArray(data.entries);
+                if (normalizedRemote) {
+                    dictionaryEntries = normalizedRemote;
+                    changed = true;
+                }
+            }
+            if (Array.isArray(data.sections)) {
+                customSectionsList = Array.from(new Set([
+                    ...data.sections.map(s => String(s || '').trim()).filter(Boolean),
+                    ...dictionaryEntries.map(e => e.section).filter(Boolean)
+                ]));
+                changed = true;
+            }
+            if (changed) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(dictionaryEntries));
+                    localStorage.setItem(SECTIONS_STORAGE_KEY, JSON.stringify(customSectionsList));
+                } catch (e) {}
+                saveStateToIndexedDB(dictionaryEntries, customSectionsList);
+                renderSectionButtons();
+                applyFilters();
+                initQuiz();
+                updateSaveBadge('☁️ Облако актуально');
+            }
+        }
+
+        window.updateSaveBadge = updateSaveBadge;
+        window.onCloudBridgeReady = function () {
+            if (window.cloudSync && window.cloudSync.enabled) {
+                window.cloudSync.subscribe(applyCloudRemoteState);
+            }
+        };
+
+        async function resetStorageData() {
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem(SECTIONS_STORAGE_KEY);
+                const db = await openDictionaryDB();
+                if (db) {
+                    const tx = db.transaction(DB_STORE, 'readwrite');
+                    tx.objectStore(DB_STORE).clear();
+                }
+            } catch (e) {}
+
+            customSectionsList = ['Чины'];
+            dictionaryEntries = sortDictionaryAlphabetically(JSON.parse(JSON.stringify(defaultDictionaryEntries)));
+            activeImageTab = {};
+            saveDictionaryToStorage();
+            renderSectionButtons();
+            resetAllFilters();
+            showToast('Словарь сброшен к исходному состоянию', '↺');
+        }
+
+        function downloadDictionaryFile() {
+            const payload = {
+                version: 18,
+                exportedAt: new Date().toISOString(),
+                sections: customSectionsList,
+                entries: dictionaryEntries
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'media-dictionary-backup.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Файл словаря сохранён (media-dictionary-backup.json)', '⬇️');
+        }
+
+        function importDictionaryFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const rawEntries = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.entries) ? parsed.entries : null);
+                    if (!rawEntries) {
+                        showToast('Неверный формат JSON-файла словаря', '⚠️');
+                        return;
+                    }
+                    const normalized = normalizeEntriesArray(rawEntries) || [];
+                    const rawSections = Array.isArray(parsed.sections) ? parsed.sections : [];
+                    customSectionsList = Array.from(new Set([
+                        ...rawSections.map(s => String(s || '').trim()).filter(Boolean),
+                        ...normalized.map(x => x.section).filter(Boolean)
+                    ]));
+                    dictionaryEntries = normalized;
+                    activeImageTab = {};
+                    saveDictionaryToStorage();
+                    renderSectionButtons();
+                    resetAllFilters();
+                    initQuiz();
+                    showToast(`Загружено статей: ${dictionaryEntries.length}`, '⬆️');
+                } catch (err) {
+                    showToast('Не удалось прочитать файл словаря', '⚠️');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        // Инициализация при загрузке с восстановлением из IndexedDB и облака (если настроено)
+        window.onload = async function () {
+            const idbData = await loadStateFromIndexedDB();
+            const hasLocalEntries = localStorage.getItem(STORAGE_KEY) !== null;
+            if (idbData && Array.isArray(idbData.entries) && (!hasLocalEntries || idbData.entries.length >= dictionaryEntries.length)) {
+                const normalizedIdb = normalizeEntriesArray(idbData.entries);
+                if (normalizedIdb) {
+                    dictionaryEntries = normalizedIdb;
+                }
+            }
+            if (idbData && Array.isArray(idbData.sections) && idbData.sections.length > 0) {
+                customSectionsList = Array.from(new Set([
+                    ...customSectionsList,
+                    ...idbData.sections.map(s => String(s || '').trim()).filter(Boolean)
+                ]));
+            }
+
+            if (window.cloudSync && window.cloudSync.enabled && typeof window.cloudSync.pullOnce === 'function') {
+                const cloudData = await window.cloudSync.pullOnce();
+                if (cloudData) {
+                    applyCloudRemoteState(cloudData);
+                }
+                if (typeof window.cloudSync.subscribe === 'function') {
+                    window.cloudSync.subscribe(applyCloudRemoteState);
+                }
+            } else {
+                updateSaveBadge('💾 Локально (настройте Firebase для общей базы)');
+            }
+
+            renderSectionButtons();
+            applyFilters();
+            initQuiz();
+        };
+
+        // Переключение видимости теоретической справки
+        function toggleTheory() {
+            const content = document.getElementById('theoryContent');
+            const icon = document.getElementById('theoryToggleIcon');
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.textContent = 'Свернуть ▲';
+            } else {
+                content.classList.add('hidden');
+                icon.textContent = 'Развернуть ▼';
+            }
+        }
+
+        // Показ мини-подсказки по примерам из теории
+        function showQuickNote(key) {
+            const banner = document.getElementById('quickNoteBanner');
+            const textEl = document.getElementById('quickNoteText');
+            if (theoryQuickNotes[key]) {
+                textEl.innerHTML = theoryQuickNotes[key];
+                banner.classList.remove('hidden');
+            }
+        }
+
+        // Рендер кнопок разделов на основе текущей базы
+        function getAllAvailableSections() {
+            const collatorSec = new Intl.Collator('ru', { sensitivity: 'variant', numeric: true });
+            const set = new Set([
+                ...(Array.isArray(customSectionsList) ? customSectionsList : []),
+                ...dictionaryEntries.map(item => (item && item.section ? item.section.trim() : '')).filter(Boolean)
+            ]);
+            return [...set].sort((a, b) => collatorSec.compare(a || '', b || ''));
+        }
+
+        function renderSectionButtons() {
+            const container = document.getElementById('sectionFiltersContainer');
+            const uniqueSections = getAllAvailableSections();
+            const sections = ['all', ...uniqueSections];
+
+            let html = `<span class="text-xs font-semibold uppercase tracking-wider text-stone-400 mr-1">Разделы:</span>`;
+            sections.forEach(sec => {
+                const label = sec === 'all' ? 'Все разделы' : sec;
+                const isActive = currentSectionFilter === sec;
+                const activeClasses = isActive
+                    ? 'bg-burgundy text-white border-burgundy shadow-xs'
+                    : 'bg-parchment text-stone-700 border-stone-200 hover:border-burgundy/50';
+                html += `
+                    <button onclick="setSectionFilter('${sec}')" class="px-3 py-1 rounded-lg text-xs sm:text-sm font-medium border transition ${activeClasses}">
+                        ${label}
+                    </button>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // Установка фильтра по разряду (истор. / арх. / общеупотр.)
+        function setTypeFilter(type) {
+            currentTypeFilter = type;
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                if (btn.dataset.type === type) {
+                    btn.className = 'type-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-ink shadow-sm transition';
+                } else {
+                    btn.className = 'type-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-600 hover:text-ink transition';
+                }
+            });
+            applyFilters();
+        }
+
+        // Установка фильтра по разделу
+        function setSectionFilter(section) {
+            currentSectionFilter = section;
+            renderSectionButtons();
+            applyFilters();
+        }
+
+        // Очистка поиска
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            applyFilters();
+        }
+
+        function resetAllFilters() {
+            currentTypeFilter = 'all';
+            currentSectionFilter = 'all';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            setTypeFilter('all');
+            renderSectionButtons();
+        }
+
+        // Фильтрация и отрисовка карточек словаря с алфавитной сортировкой
+        function applyFilters() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (query.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            const filtered = dictionaryEntries.filter(entry => {
+                const matchesType = currentTypeFilter === 'all' || entry.type === currentTypeFilter;
+                const matchesSection = currentSectionFilter === 'all' || entry.section === currentSectionFilter;
+                const matchesQuery = !query ||
+                    entry.plainWord.toLowerCase().includes(query) ||
+                    entry.headword.toLowerCase().includes(query) ||
+                    entry.definition.toLowerCase().includes(query) ||
+                    (entry.example && entry.example.toLowerCase().includes(query));
+
+                return matchesType && matchesSection && matchesQuery;
+            });
+
+            const sortedFiltered = sortDictionaryAlphabetically(filtered, false);
+            renderEntries(sortedFiltered);
+        }
+
+        // Подсветка слова в примере отключена для всех слов
+        function formatExampleWithHighlight(example, token, entryId = '') {
+            return example || '';
+        }
+
+        // Получение стилей и подписей для разряда слова
+        function getTypeMeta(type) {
+            if (type === 'истор.') {
+                return {
+                    badgeStyle: 'bg-burgundy/10 text-burgundy border-burgundy/20',
+                    badgeFullText: 'истор. (историзм)',
+                    headwordColor: 'text-burgundy',
+                    typeTextColor: 'text-burgundy',
+                    labelFull: 'истор. (историзм)'
+                };
+            }
+            if (type === 'арх.') {
+                return {
+                    badgeStyle: 'bg-slateDeep/10 text-slateDeep border-slateDeep/20',
+                    badgeFullText: 'арх. (архаизм)',
+                    headwordColor: 'text-slateDeep',
+                    typeTextColor: 'text-slateDeep',
+                    labelFull: 'арх. (архаизм)'
+                };
+            }
+            return {
+                badgeStyle: 'bg-slateDeep/10 text-slateDeep border-slateDeep/20',
+                badgeFullText: 'арх. (архаизм)',
+                headwordColor: 'text-slateDeep',
+                typeTextColor: 'text-slateDeep',
+                labelFull: 'арх. (архаизм)'
+            };
+        }
+
+        // Отрисовка списка словарных статей
+        function renderEntries(entries) {
+            entries = sortDictionaryAlphabetically(entries, false);
+            const container = document.getElementById('entriesContainer');
+            const emptyState = document.getElementById('emptyState');
+            const countLabel = document.getElementById('entriesCountLabel');
+
+            countLabel.textContent = `Показано статей: ${entries.length}`;
+
+            if (entries.length === 0) {
+                container.innerHTML = '';
+                const emptyTitle = emptyState.querySelector('p.font-serif');
+                const emptyDesc = emptyState.querySelector('p.text-sm');
+                if (dictionaryEntries.length === 0) {
+                    emptyTitle.textContent = 'В словаре пока нет статей';
+                    emptyDesc.textContent = 'Нажмите «+ Добавить слово» вверху страницы, чтобы создать новую карточку.';
+                } else {
+                    emptyTitle.textContent = 'Словарные статьи не найдены';
+                    emptyDesc.textContent = 'Попробуйте изменить поисковый запрос или сбросить выбранные фильтры.';
+                }
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            container.innerHTML = entries.map(entry => {
+                const meta = getTypeMeta(entry.type);
+
+                const images = entry.images || [];
+                const selectedImgIdx = activeImageTab[entry.id] || 0;
+                const currentImg = images[selectedImgIdx];
+
+                // Вкладки переключения иллюстраций, если их больше одной
+                let imageSwitcherHtml = '';
+                if (images.length > 1) {
+                    imageSwitcherHtml = `
+                        <div class="flex gap-1.5 mt-2.5">
+                            ${images.map((img, idx) => `
+                                <button
+                                    type="button"
+                                    onclick="switchCardImage('${entry.id}', ${idx})"
+                                    class="flex-1 py-1.5 px-2 rounded-lg text-xs font-medium border transition truncate flex items-center justify-center gap-1 ${
+                                        idx === selectedImgIdx
+                                            ? 'bg-ink text-parchment border-ink'
+                                            : 'bg-white text-stone-600 border-stone-200 hover:bg-cream'
+                                    }"
+                                    title="${img.caption}"
+                                >
+                                    <span>${img.url ? '🖼️' : '📷'}</span>
+                                    <span class="truncate">${img.caption.replace(/^Иллюстрация \d+:\s*/i, '')}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                // Перекрёстные ссылки
+                let relatedHtml = '';
+                if (entry.related && entry.related.length > 0) {
+                    relatedHtml = `
+                        <div class="mt-4 pt-3 border-t border-stone-100 flex flex-wrap items-center gap-2 text-xs">
+                            <span class="text-stone-400 font-medium">См. также:</span>
+                            ${entry.related.map(relWord => `
+                                <button
+                                    type="button"
+                                    onclick="jumpToWord('${relWord}')"
+                                    class="px-2.5 py-1 rounded-md bg-cream hover:bg-burgundy hover:text-white text-ink font-medium transition"
+                                >
+                                    ↗ ${relWord}
+                                </button>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                // Формирование медиа-блока: либо загруженное фото, либо интерактивный слот загрузки
+                let mediaBlockHtml = '';
+                if (images.length > 0 && currentImg) {
+                    const hasLoadedPhoto = Boolean(currentImg.url);
+                    const fileInputId = `upload-${entry.id}-${selectedImgIdx}`;
+
+                    if (hasLoadedPhoto) {
+                        mediaBlockHtml = `
+                            <div class="lg:col-span-5 bg-parchment/70 rounded-xl p-3 border border-stone-200/80">
+                                <div
+                                    class="relative group rounded-lg overflow-hidden bg-stone-200 aspect-[16/10] cursor-zoom-in border border-stone-300/60"
+                                    onclick="openLightbox('${currentImg.url}', '${currentImg.caption.replace(/'/g, "\\'")}')"
+                                >
+                                    <img
+                                        src="${currentImg.url}"
+                                        alt="${currentImg.caption}"
+                                        class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-300"
+                                    >
+                                    <div class="absolute bottom-2 right-2 bg-black/65 text-white text-[11px] px-2.5 py-1 rounded-md backdrop-blur-xs">
+                                        🔍 Увеличить
+                                    </div>
+                                </div>
+                                <div class="mt-2 space-y-1.5">
+                                    <div id="caption-display-${entry.id}-${selectedImgIdx}" class="flex items-center justify-between gap-2">
+                                        <p class="text-xs text-stone-700 font-medium truncate" title="${currentImg.caption.replace(/"/g, '&quot;')}">
+                                            ${currentImg.caption}
+                                        </p>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <button type="button" onclick="startInlineCaptionEdit('${entry.id}', ${selectedImgIdx})" class="px-2 py-1 rounded-md bg-white hover:bg-amber-50 border border-stone-200 hover:border-amber-300 text-[11px] font-medium text-ink transition" title="Изменить подпись к иллюстрации">
+                                                ✏️ Подпись
+                                            </button>
+                                            <label for="${fileInputId}" class="cursor-pointer px-2 py-1 rounded-md bg-white hover:bg-cream border border-stone-200 text-[11px] font-medium text-ink transition">
+                                                Заменить
+                                            </label>
+                                            <button type="button" onclick="clearSlotImage('${entry.id}', ${selectedImgIdx})" class="px-2 py-1 rounded-md bg-white hover:bg-rose-50 border border-stone-200 text-[11px] font-medium text-rose-700 transition" title="Удалить фото из слота">
+                                                ✕
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="caption-editor-${entry.id}-${selectedImgIdx}" class="hidden flex items-center gap-1.5">
+                                        <input
+                                            type="text"
+                                            id="caption-input-${entry.id}-${selectedImgIdx}"
+                                            value="${currentImg.caption.replace(/"/g, '&quot;')}"
+                                            onkeydown="handleInlineCaptionKey(event, '${entry.id}', ${selectedImgIdx})"
+                                            placeholder="Введите подпись к иллюстрации..."
+                                            class="flex-grow px-2.5 py-1 rounded-md border border-burgundy/50 bg-white focus:outline-none focus:ring-2 focus:ring-burgundy/30 text-xs text-ink"
+                                        >
+                                        <button type="button" onclick="saveInlineCaption('${entry.id}', ${selectedImgIdx})" class="px-2.5 py-1 rounded-md bg-burgundy hover:bg-burgundyDark text-white text-[11px] font-semibold transition">
+                                            Сохранить
+                                        </button>
+                                        <button type="button" onclick="cancelInlineCaptionEdit('${entry.id}', ${selectedImgIdx})" class="px-2 py-1 rounded-md bg-white hover:bg-stone-100 border border-stone-200 text-[11px] font-medium text-stone-600 transition">
+                                            Отмена
+                                        </button>
+                                    </div>
+                                </div>
+                                <input type="file" id="${fileInputId}" accept="image/*" multiple class="hidden" onchange="handleSlotImageUpload(event, '${entry.id}', ${selectedImgIdx})">
+                                ${imageSwitcherHtml}
+                            </div>
+                        `;
+                    } else {
+                        mediaBlockHtml = `
+                            <div class="lg:col-span-5 bg-parchment/70 rounded-xl p-3 border border-stone-200/80">
+                                <label
+                                    for="${fileInputId}"
+                                    class="flex flex-col items-center justify-center text-center rounded-lg border-2 border-dashed border-burgundy/35 hover:border-burgundy bg-cream/60 hover:bg-cream aspect-[16/10] p-4 cursor-pointer transition group"
+                                >
+                                    <div class="w-11 h-11 rounded-full bg-burgundy/10 text-burgundy flex items-center justify-center text-xl mb-2 group-hover:scale-110 transition">
+                                        📷
+                                    </div>
+                                    <span class="text-xs sm:text-sm font-semibold text-ink mb-1">
+                                        ${currentImg.caption}
+                                    </span>
+                                    <span class="text-[11px] text-stone-500 max-w-xs mb-2.5">
+                                        ${currentImg.placeholderHint || 'Выберите изображение с компьютера или телефона'}
+                                    </span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-burgundy text-white text-xs font-semibold shadow-xs group-hover:bg-burgundyDark transition">
+                                        Загрузить фото
+                                    </span>
+                                </label>
+                                <input type="file" id="${fileInputId}" accept="image/*" multiple class="hidden" onchange="handleSlotImageUpload(event, '${entry.id}', ${selectedImgIdx})">
+                                ${imageSwitcherHtml}
+                            </div>
+                        `;
+                    }
+                }
+
+                return `
+                    <article id="card-${entry.id}" class="dictionary-card bg-white rounded-2xl border border-stone-200/95 overflow-hidden">
+                        <!-- Верхняя плашка раздела -->
+                        <div class="bg-cream/80 px-5 sm:px-6 py-2.5 border-b border-stone-200/80 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-stone-500">
+                                    Раздел: <span class="text-ink">${entry.section}</span>
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold border ${meta.badgeStyle}">
+                                    ${meta.badgeFullText}
+                                </span>
+                                <button
+                                    type="button"
+                                    onclick="openEditModal('${entry.id}')"
+                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-white hover:bg-amber-50 text-stone-600 hover:text-amber-800 border border-stone-200 hover:border-amber-300 transition"
+                                    title="Изменить словарную статью"
+                                >
+                                    ✏️ Изменить
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="openDeleteModal('${entry.id}')"
+                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-white hover:bg-rose-50 text-stone-600 hover:text-rose-700 border border-stone-200 hover:border-rose-300 transition"
+                                    title="Удалить словарную статью"
+                                >
+                                    🗑️ Удалить
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Тело словарной статьи: текст слева, медиа-иллюстрация справа -->
+                        <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                            <!-- Лексикографическая часть -->
+                            <div class="lg:col-span-7 flex flex-col justify-between">
+                                <div>
+                                    <!-- Заголовочное слово + озвучка + грамматические пометы -->
+                                    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-3">
+                                        <h3 class="font-serif text-3xl sm:text-4xl font-bold ${meta.headwordColor} tracking-wide">
+                                            ${entry.headword}
+                                        </h3>
+                                        <button
+                                            type="button"
+                                            onclick="speakWord('${entry.plainWord}')"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-parchment hover:bg-cream border border-stone-200 text-xs font-medium text-ink transition"
+                                            title="Прослушать произношение"
+                                        >
+                                            🔊 Произнести
+                                        </button>
+                                        <span class="text-sm sm:text-base text-stone-600 font-medium">
+                                            ${entry.grammar}
+                                        </span>
+                                        <span class="italic font-semibold text-sm ${meta.typeTextColor}">
+                                            ${entry.type}
+                                        </span>
+                                    </div>
+
+                                    <!-- Толкование -->
+                                    <p class="text-base sm:text-lg text-ink leading-relaxed mb-4">
+                                        ${entry.definition}
+                                    </p>
+
+                                    <!-- Пример (цитата-иллюстрация) -->
+                                    ${entry.example ? `
+                                        <div class="bg-parchment rounded-xl p-4 border-l-4 border-goldAccent">
+                                            <div class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-1">
+                                                Пример употребления:
+                                            </div>
+                                            <blockquote class="font-serif text-lg sm:text-xl italic text-ink leading-snug">
+                                                ${formatExampleWithHighlight(entry.example, entry.highlightToken, entry.id)}
+                                            </blockquote>
+                                            ${entry.exampleSource ? `
+                                                <div class="mt-1.5 text-xs text-stone-500 text-right">
+                                                    — ${entry.exampleSource}
+                                                </div>
+                                            ` : ''}
+                                        </div>
+                                    ` : ''}
+                                </div>
+
+                                ${relatedHtml}
+                            </div>
+
+                            <!-- Медиа-блок с иллюстрациями или кнопка добавления фото -->
+                            ${mediaBlockHtml || `
+                                <div class="lg:col-span-5 bg-parchment/70 rounded-xl p-3 border border-stone-200/80 flex flex-col justify-center">
+                                    <label
+                                        for="upload-${entry.id}-0"
+                                        class="flex flex-col items-center justify-center text-center rounded-lg border-2 border-dashed border-burgundy/35 hover:border-burgundy bg-cream/60 hover:bg-cream aspect-[16/10] p-4 cursor-pointer transition group"
+                                    >
+                                        <div class="w-11 h-11 rounded-full bg-burgundy/10 text-burgundy flex items-center justify-center text-xl mb-2 group-hover:scale-110 transition">
+                                            📷
+                                        </div>
+                                        <span class="text-xs sm:text-sm font-semibold text-ink mb-1">
+                                            Добавить иллюстрацию
+                                        </span>
+                                        <span class="text-[11px] text-stone-500 max-w-xs mb-2.5">
+                                            Выберите одно или несколько фото с устройства
+                                        </span>
+                                        <span class="px-3 py-1.5 rounded-lg bg-burgundy text-white text-xs font-semibold shadow-xs group-hover:bg-burgundyDark transition">
+                                            Загрузить фото
+                                        </span>
+                                    </label>
+                                    <input type="file" id="upload-${entry.id}-0" accept="image/*" multiple class="hidden" onchange="handleSlotImageUpload(event, '${entry.id}', 0)">
+                                </div>
+                            `}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Загрузка одного или сразу двух фото напрямую в слоты карточки
+        function handleSlotImageUpload(event, entryId, startSlotIndex) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            const entry = dictionaryEntries.find(item => item.id === entryId);
+            if (!entry || !entry.images) return;
+
+            let processedCount = 0;
+
+            files.forEach((file, offset) => {
+                const targetIndex = startSlotIndex + offset;
+                if (targetIndex >= entry.images.length) {
+                    entry.images.push({
+                        url: '',
+                        caption: `Иллюстрация ${targetIndex + 1}: ${entry.plainWord}`
+                    });
+                }
+
+                resizeImageToDataUrl(file, 1000, 0.85, (dataUrl) => {
+                    entry.images[targetIndex].url = dataUrl;
+                    processedCount++;
+
+                    if (processedCount === files.length) {
+                        dictionaryEntries = sortDictionaryAlphabetically(dictionaryEntries);
+            saveDictionaryToStorage();
+                        applyFilters();
+                        showToast(
+                            files.length > 1
+                                ? `Загружено иллюстраций: ${files.length}`
+                                : 'Иллюстрация загружена и сохранена!'
+                        );
+                    }
+                });
+            });
+        }
+
+        // Очистка отдельного слота иллюстрации
+        function clearSlotImage(entryId, slotIndex) {
+            const entry = dictionaryEntries.find(item => item.id === entryId);
+            if (!entry || !entry.images || !entry.images[slotIndex]) return;
+            entry.images[slotIndex].url = '';
+            saveDictionaryToStorage();
+            applyFilters();
+            showToast('Фото удалено из слота', '🗑️');
+        }
+
+        // Оптимизация размера изображения перед сохранением в localStorage
+        function resizeImageToDataUrl(file, maxWidth, quality, callback) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxWidth) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    callback(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = function () {
+                    callback(e.target.result);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Переключение фото внутри карточки
+        function switchCardImage(entryId, imgIndex) {
+            activeImageTab[entryId] = imgIndex;
+            applyFilters();
+        }
+
+        // Переход по перекрёстной ссылке
+        function jumpToWord(word) {
+            resetAllFilters();
+            const searchInput = document.getElementById('searchInput');
+            searchInput.value = word;
+            applyFilters();
+            showToast(`Переход к статье «${word}»`);
+        }
+
+        // Озвучивание слова через синтез речи браузера
+        function speakWord(word) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'ru-RU';
+                utterance.rate = 0.92;
+                window.speechSynthesis.speak(utterance);
+                showToast(`Озвучивание: «${word}»`, '🔊');
+            } else {
+                showToast('Озвучивание не поддерживается вашим браузером', 'ℹ️');
+            }
+        }
+
+        // Lightbox для просмотра изображений
+        function openLightbox(url, caption) {
+            const modal = document.getElementById('imageLightbox');
+            document.getElementById('lightboxImg').src = url;
+            document.getElementById('lightboxCaption').textContent = caption;
+            modal.classList.remove('hidden');
+        }
+
+        function closeLightbox(event) {
+            if (!event || event.target.id === 'imageLightbox') {
+                document.getElementById('imageLightbox').classList.add('hidden');
+            }
+        }
+
+        // Модальное окно добавления новой словарной статьи
+        function openAddModal() {
+            document.getElementById('addWordModal').classList.remove('hidden');
+        }
+
+        function closeAddModal(event) {
+            if (!event || event.target.id === 'addWordModal') {
+                document.getElementById('addWordModal').classList.add('hidden');
+            }
+        }
+
+        function handleAddWord(event) {
+            event.preventDefault();
+
+            const headword = document.getElementById('newHeadword').value.trim();
+            const grammar = document.getElementById('newGrammar').value.trim() || 'сущ.';
+            const section = document.getElementById('newSection').value.trim() || 'Общий раздел';
+            const type = document.getElementById('newType').value;
+            const definition = document.getElementById('newDefinition').value.trim();
+            const example = document.getElementById('newExample').value.trim();
+            const exampleSource = document.getElementById('newExampleSource').value.trim();
+            const caption = document.getElementById('newImageCaption').value.trim();
+            const fileInput = document.getElementById('newImageFile');
+
+            const plainWord = headword.replace(/[́]/g, '');
+            const cleanPlain = plainWord.charAt(0).toUpperCase() + plainWord.slice(1).toLowerCase();
+
+            const finalizeEntry = (imagesList) => {
+                const newEntry = {
+                    id: 'custom-' + Date.now(),
+                    section,
+                    type,
+                    headword: headword.toUpperCase(),
+                    plainWord: cleanPlain,
+                    grammar,
+                    definition,
+                    example: example ? (example.startsWith('«') ? example : `«${example}»`) : '',
+                    exampleSource: exampleSource || (example ? 'Добавлено пользователем' : ''),
+                    highlightToken: '',
+                    related: [],
+                    images: imagesList.length > 0 ? imagesList : [{
+                        url: '',
+                        caption: caption || `Иллюстрация: ${cleanPlain}`,
+                        placeholderHint: 'Нажмите, чтобы загрузить иллюстрацию'
+                    }]
+                };
+
+                dictionaryEntries.unshift(newEntry);
+                dictionaryEntries = sortDictionaryAlphabetically(dictionaryEntries);
+                saveDictionaryToStorage();
+                renderSectionButtons();
+                resetAllFilters();
+                document.getElementById('addWordForm').reset();
+                closeAddModal();
+                showToast(`Статья «${newEntry.headword}» добавлена в словарь!`);
+            };
+
+            const files = Array.from(fileInput.files || []);
+            if (files.length > 0) {
+                const loadedImages = [];
+                files.forEach((file, idx) => {
+                    resizeImageToDataUrl(file, 1000, 0.85, (dataUrl) => {
+                        loadedImages[idx] = {
+                            url: dataUrl,
+                            caption: caption || `Иллюстрация ${idx + 1}: ${cleanPlain}`
+                        };
+                        if (loadedImages.filter(Boolean).length === files.length) {
+                            finalizeEntry(loadedImages);
+                        }
+                    });
+                });
+            } else {
+                finalizeEntry([]);
+            }
+        }
+
+        // Модальное окно редактирования словарной статьи
+        function openEditModal(entryId) {
+            const entry = dictionaryEntries.find(item => item.id === entryId);
+            if (!entry) return;
+
+            document.getElementById('editEntryId').value = entry.id;
+            document.getElementById('editHeadword').value = entry.headword;
+            document.getElementById('editGrammar').value = entry.grammar || '';
+            document.getElementById('editSection').value = entry.section || '';
+            document.getElementById('editType').value = entry.type || 'истор.';
+            document.getElementById('editDefinition').value = entry.definition || '';
+            document.getElementById('editExample').value = entry.example || '';
+            document.getElementById('editExampleSource').value = entry.exampleSource || '';
+
+            const captionsContainer = document.getElementById('editImageCaptionsList');
+            const images = Array.isArray(entry.images) ? entry.images : [];
+            if (images.length > 0) {
+                captionsContainer.innerHTML = images.map((img, idx) => `
+                    <div>
+                        <label class="block text-xs font-medium text-stone-600 mb-1">Иллюстрация ${idx + 1}${img.url ? '' : ' (слот без фото)'}</label>
+                        <input
+                            type="text"
+                            data-edit-caption-index="${idx}"
+                            value="${(img.caption || '').replace(/"/g, '&quot;')}"
+                            placeholder="Подпись к иллюстрации ${idx + 1}"
+                            class="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white focus:border-burgundy focus:outline-none text-xs sm:text-sm"
+                        >
+                    </div>
+                `).join('');
+            } else {
+                captionsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-stone-600 mb-1">Подпись к иллюстрации (создаст слот подписи)</label>
+                        <input
+                            type="text"
+                            data-edit-caption-index="0"
+                            value=""
+                            placeholder="Например: Иллюстрация: ${entry.plainWord || ''}"
+                            class="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white focus:border-burgundy focus:outline-none text-xs sm:text-sm"
+                        >
+                    </div>
+                `;
+            }
+
+            document.getElementById('editWordModal').classList.remove('hidden');
+        }
+
+        function closeEditModal(event) {
+            if (!event || event.target.id === 'editWordModal') {
+                document.getElementById('editWordModal').classList.add('hidden');
+            }
+        }
+
+        // Быстрое изменение подписи к иллюстрации прямо на карточке существующей статьи
+        function startInlineCaptionEdit(entryId, imgIdx) {
+            const displayEl = document.getElementById(`caption-display-${entryId}-${imgIdx}`);
+            const editorEl = document.getElementById(`caption-editor-${entryId}-${imgIdx}`);
+            const inputEl = document.getElementById(`caption-input-${entryId}-${imgIdx}`);
+            if (!displayEl || !editorEl || !inputEl) return;
+
+            const entry = dictionaryEntries.find(item => item.id === entryId);
+            if (entry && Array.isArray(entry.images) && entry.images[imgIdx]) {
+                inputEl.value = entry.images[imgIdx].caption || '';
+            }
+
+            displayEl.classList.add('hidden');
+            editorEl.classList.remove('hidden');
+            inputEl.focus();
+            inputEl.select();
+        }
+
+        function cancelInlineCaptionEdit(entryId, imgIdx) {
+            const displayEl = document.getElementById(`caption-display-${entryId}-${imgIdx}`);
+            const editorEl = document.getElementById(`caption-editor-${entryId}-${imgIdx}`);
+            if (displayEl && editorEl) {
+                editorEl.classList.add('hidden');
+                displayEl.classList.remove('hidden');
+            }
+        }
+
+        function handleInlineCaptionKey(event, entryId, imgIdx) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                saveInlineCaption(entryId, imgIdx);
+            } else if (event.key === 'Escape') {
+                event.preventDefault();
+                cancelInlineCaptionEdit(entryId, imgIdx);
+            }
+        }
+
+        function saveInlineCaption(entryId, imgIdx) {
+            const inputEl = document.getElementById(`caption-input-${entryId}-${imgIdx}`);
+            const entry = dictionaryEntries.find(item => item.id === entryId);
+            if (!inputEl || !entry || !Array.isArray(entry.images) || !entry.images[imgIdx]) return;
+
+            const newCaption = inputEl.value.trim() || `Иллюстрация ${imgIdx + 1}: ${entry.plainWord || ''}`.trim();
+            entry.images[imgIdx].caption = newCaption;
+
+            saveDictionaryToStorage();
+            applyFilters();
+            showToast('Подпись к иллюстрации обновлена!', '✏️');
+        }
+
+        // Управление разделами: создание и удаление
+        let pendingDeleteSectionName = null;
+
+        function openSectionManagerModal() {
+            pendingDeleteSectionName = null;
+            document.getElementById('deleteSectionOptionsBox').classList.add('hidden');
+            renderSectionsManagerList();
+            document.getElementById('sectionManagerModal').classList.remove('hidden');
+        }
+
+        function closeSectionManagerModal(event) {
+            if (!event || event.target.id === 'sectionManagerModal') {
+                pendingDeleteSectionName = null;
+                document.getElementById('sectionManagerModal').classList.add('hidden');
+            }
+        }
+
+        function handleCreateSection(event) {
+            event.preventDefault();
+            const input = document.getElementById('newSectionNameInput');
+            const name = input.value.trim();
+            if (!name) return;
+
+            if (!customSectionsList.includes(name)) {
+                customSectionsList.push(name);
+            }
+            saveDictionaryToStorage();
+            renderSectionButtons();
+            renderSectionsManagerList();
+            input.value = '';
+            showToast(`Раздел «${name}» создан и сохранён`, '🗂️');
+        }
+
+        function renderSectionsManagerList() {
+            const listEl = document.getElementById('sectionsManagerList');
+            const sections = getAllAvailableSections();
+
+            if (sections.length === 0) {
+                listEl.innerHTML = '<p class="text-xs text-stone-500 py-2">Разделов пока нет. Создайте первый раздел выше.</p>';
+                return;
+            }
+
+            listEl.innerHTML = sections.map(sec => {
+                const count = dictionaryEntries.filter(e => e.section === sec).length;
+                const escapedSec = sec.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-parchment border border-stone-200">
+                        <div>
+                            <div class="font-semibold text-sm text-ink">${sec}</div>
+                            <div class="text-xs text-stone-500">Статей в разделе: ${count}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button
+                                type="button"
+                                onclick="prepareDeleteSection('${escapedSec}')"
+                                class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-stone-200 hover:border-rose-300 text-xs font-medium text-rose-700 transition"
+                            >
+                                🗑️ Удалить
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function prepareDeleteSection(sectionName) {
+            const count = dictionaryEntries.filter(e => e.section === sectionName).length;
+            const otherSections = getAllAvailableSections().filter(s => s !== sectionName);
+
+            if (count === 0) {
+                customSectionsList = customSectionsList.filter(s => s !== sectionName);
+                if (currentSectionFilter === sectionName) {
+                    currentSectionFilter = 'all';
+                }
+                saveDictionaryToStorage();
+                renderSectionButtons();
+                renderSectionsManagerList();
+                applyFilters();
+                showToast(`Пустой раздел «${sectionName}» удалён`, '🗑️');
+                return;
+            }
+
+            pendingDeleteSectionName = sectionName;
+            document.getElementById('targetDeleteSectionLabel').textContent = `«${sectionName}»`;
+            document.getElementById('targetDeleteSectionCount').textContent = String(count);
+
+            const moveRadio = document.querySelector('input[name="deleteSectionMode"][value="move"]');
+            const deleteRadio = document.querySelector('input[name="deleteSectionMode"][value="delete_entries"]');
+            const selectEl = document.getElementById('moveTargetSectionSelect');
+
+            if (otherSections.length > 0) {
+                moveRadio.disabled = false;
+                moveRadio.checked = true;
+                selectEl.innerHTML = otherSections.map(s => `<option value="${s.replace(/"/g, '&quot;')}">${s}</option>`).join('');
+                selectEl.classList.remove('hidden');
+            } else {
+                moveRadio.disabled = true;
+                deleteRadio.checked = true;
+                selectEl.classList.add('hidden');
+            }
+
+            document.getElementById('deleteSectionOptionsBox').classList.remove('hidden');
+        }
+
+        function toggleMoveSectionSelect() {
+            const mode = document.querySelector('input[name="deleteSectionMode"]:checked').value;
+            const selectEl = document.getElementById('moveTargetSectionSelect');
+            if (mode === 'move' && !selectEl.disabled) {
+                selectEl.classList.remove('hidden');
+            } else {
+                selectEl.classList.add('hidden');
+            }
+        }
+
+        function cancelSectionDeletion() {
+            pendingDeleteSectionName = null;
+            document.getElementById('deleteSectionOptionsBox').classList.add('hidden');
+        }
+
+        function confirmSectionDeletion() {
+            if (!pendingDeleteSectionName) return;
+            const secName = pendingDeleteSectionName;
+            const mode = document.querySelector('input[name="deleteSectionMode"]:checked').value;
+
+            if (mode === 'move') {
+                const targetSec = document.getElementById('moveTargetSectionSelect').value;
+                if (targetSec) {
+                    dictionaryEntries.forEach(entry => {
+                        if (entry.section === secName) {
+                            entry.section = targetSec;
+                        }
+                    });
+                }
+            } else {
+                dictionaryEntries.filter(entry => entry.section === secName).forEach(entry => {
+                    delete activeImageTab[entry.id];
+                });
+                dictionaryEntries = dictionaryEntries.filter(entry => entry.section !== secName);
+            }
+
+            customSectionsList = customSectionsList.filter(s => s !== secName);
+            if (currentSectionFilter === secName) {
+                currentSectionFilter = 'all';
+            }
+
+            pendingDeleteSectionName = null;
+            document.getElementById('deleteSectionOptionsBox').classList.add('hidden');
+            dictionaryEntries = sortDictionaryAlphabetically(dictionaryEntries);
+            saveDictionaryToStorage();
+            renderSectionButtons();
+            renderSectionsManagerList();
+            applyFilters();
+            initQuiz();
+            showToast(`Раздел «${secName}» удалён`, '🗑️');
+        }
+
+        function handleEditWord(event) {
+            event.preventDefault();
+
+            const entryId = document.getElementById('editEntryId').value;
+            const entry = dictionaryEntries.find(item => item.id === entryId);
+            if (!entry) {
+                closeEditModal();
+                return;
+            }
+
+            const headword = document.getElementById('editHeadword').value.trim();
+            const grammar = document.getElementById('editGrammar').value.trim() || 'сущ.';
+            const section = document.getElementById('editSection').value.trim() || 'Общий раздел';
+            const type = document.getElementById('editType').value;
+            const definition = document.getElementById('editDefinition').value.trim();
+            const rawExample = document.getElementById('editExample').value.trim();
+            const exampleSource = document.getElementById('editExampleSource').value.trim();
+
+            const plainWord = headword.replace(/[́]/g, '');
+            const cleanPlain = plainWord.charAt(0).toUpperCase() + plainWord.slice(1).toLowerCase();
+
+            entry.headword = headword.toUpperCase();
+            entry.plainWord = cleanPlain;
+            entry.grammar = grammar;
+            entry.section = section;
+            entry.type = type;
+            entry.definition = definition;
+            entry.example = rawExample
+                ? ((rawExample.startsWith('«') && rawExample.endsWith('»')) ? rawExample : `«${rawExample.replace(/^[«"]|[»"]$/g, '')}»`)
+                : '';
+            entry.exampleSource = exampleSource;
+            entry.highlightToken = '';
+
+            const captionInputs = document.querySelectorAll('#editImageCaptionsList [data-edit-caption-index]');
+            if (captionInputs.length > 0) {
+                if (!Array.isArray(entry.images)) {
+                    entry.images = [];
+                }
+                captionInputs.forEach(input => {
+                    const idx = Number(input.dataset.editCaptionIndex);
+                    const val = input.value.trim();
+                    if (entry.images[idx]) {
+                        entry.images[idx].caption = val || `Иллюстрация ${idx + 1}: ${cleanPlain}`;
+                    } else if (val) {
+                        entry.images[idx] = {
+                            url: '',
+                            caption: val,
+                            placeholderHint: 'Нажмите, чтобы загрузить иллюстрацию'
+                        };
+                    }
+                });
+            }
+
+            const remainingSections = new Set(dictionaryEntries.map(item => item.section));
+            if (currentSectionFilter !== 'all' && !remainingSections.has(currentSectionFilter)) {
+                currentSectionFilter = 'all';
+            }
+
+            dictionaryEntries = sortDictionaryAlphabetically(dictionaryEntries);
+            saveDictionaryToStorage();
+            renderSectionButtons();
+            applyFilters();
+            closeEditModal();
+            showToast(`Статья «${entry.headword}» обновлена!`, '✏️');
+        }
+
+        // Экспорт JSON в буфер обмена
+        function exportDictionaryJSON() {
+            const cleanData = dictionaryEntries.map(({ id, section, type, headword, grammar, definition, example }) => ({
+                id, section, type, headword, grammar, definition, example
+            }));
+            const jsonStr = JSON.stringify(cleanData, null, 2);
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = jsonStr;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('JSON-база словаря скопирована в буфер обмена!', '📋');
+            } catch (err) {
+                showToast('Не удалось скопировать JSON', '⚠️');
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        // Переключение режимов: Словарь / Проверь себя
+        function switchMode(mode) {
+            const dictView = document.getElementById('dictionaryModeView');
+            const quizView = document.getElementById('quizModeView');
+            const dictBtn = document.getElementById('tabDictBtn');
+            const quizBtn = document.getElementById('tabQuizBtn');
+
+            if (mode === 'dictionary') {
+                dictView.classList.remove('hidden');
+                quizView.classList.add('hidden');
+                dictBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold bg-burgundy text-white shadow transition';
+                quizBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold bg-stone-800 text-stone-200 hover:bg-stone-700 transition';
+            } else {
+                dictView.classList.add('hidden');
+                quizView.classList.remove('hidden');
+                quizBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold bg-burgundy text-white shadow transition';
+                dictBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold bg-stone-800 text-stone-200 hover:bg-stone-700 transition';
+                initQuiz();
+            }
+        }
+
+        // Логика мини-теста
+        function initQuiz() {
+            quizIndex = 0;
+            quizScore = 0;
+            quizTotal = 0;
+            renderQuizQuestion();
+        }
+
+        let pendingDeleteEntryId = null;
+
+        function openDeleteModal(entryId) {
+            const entry = dictionaryEntries.find(item => item.id === entryId);
+            if (!entry) return;
+            pendingDeleteEntryId = entryId;
+            document.getElementById('deleteWordTitle').textContent = `«${entry.headword}»`;
+            document.getElementById('deleteWordModal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal(event) {
+            if (!event || event.target.id === 'deleteWordModal') {
+                pendingDeleteEntryId = null;
+                document.getElementById('deleteWordModal').classList.add('hidden');
+            }
+        }
+
+        function confirmDeleteWord() {
+            if (!pendingDeleteEntryId) return;
+            const index = dictionaryEntries.findIndex(item => item.id === pendingDeleteEntryId);
+            if (index === -1) {
+                closeDeleteModal();
+                return;
+            }
+
+            const deletedWord = dictionaryEntries[index].headword;
+            delete activeImageTab[pendingDeleteEntryId];
+            dictionaryEntries.splice(index, 1);
+
+            // Если выбранный фильтр раздела больше не существует среди оставшихся статей — сбрасываем его
+            const remainingSections = new Set(dictionaryEntries.map(item => item.section));
+            if (currentSectionFilter !== 'all' && !remainingSections.has(currentSectionFilter)) {
+                currentSectionFilter = 'all';
+            }
+
+            dictionaryEntries = sortDictionaryAlphabetically(dictionaryEntries);
+            saveDictionaryToStorage();
+            renderSectionButtons();
+            applyFilters();
+            closeDeleteModal();
+            showToast(`Статья «${deletedWord}» удалена из словаря`, '🗑️');
+        }
+
+        function renderQuizQuestion() {
+            quizAnswered = false;
+            if (dictionaryEntries.length === 0) {
+                document.getElementById('quizWordSection').textContent = 'Словарь пуст';
+                const titleEl = document.getElementById('quizWordTitle');
+                titleEl.textContent = 'НЕТ СЛОВ';
+                titleEl.className = 'font-serif text-3xl sm:text-4xl font-bold text-stone-400 mb-3';
+                document.getElementById('quizWordDef').textContent = 'Добавьте хотя бы одну словарную статью, чтобы проходить тест.';
+                document.getElementById('quizButtonsBox').classList.add('hidden');
+                document.getElementById('quizFeedback').classList.add('hidden');
+                document.getElementById('nextQuizBtn').classList.add('hidden');
+                return;
+            }
+            document.getElementById('quizButtonsBox').classList.remove('hidden');
+            const entry = dictionaryEntries[quizIndex % dictionaryEntries.length];
+            const meta = getTypeMeta(entry.type);
+            document.getElementById('quizWordSection').textContent = `Раздел: ${entry.section}`;
+            const titleEl = document.getElementById('quizWordTitle');
+            titleEl.textContent = entry.headword;
+            titleEl.className = `font-serif text-3xl sm:text-4xl font-bold ${meta.headwordColor} mb-3`;
+            document.getElementById('quizWordDef').textContent = entry.definition;
+            document.getElementById('quizScoreBadge').textContent = `Счёт: ${quizScore} / ${quizTotal}`;
+            document.getElementById('quizFeedback').classList.add('hidden');
+            document.getElementById('nextQuizBtn').classList.add('hidden');
+        }
+
+        function answerQuiz(chosenType) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            quizTotal++;
+
+            const entry = dictionaryEntries[quizIndex % dictionaryEntries.length];
+            const isCorrect = entry.type === chosenType;
+            if (isCorrect) quizScore++;
+
+            document.getElementById('quizScoreBadge').textContent = `Счёт: ${quizScore} / ${quizTotal}`;
+            const feedback = document.getElementById('quizFeedback');
+            feedback.classList.remove('hidden');
+
+            if (isCorrect) {
+                feedback.className = 'rounded-xl p-4 mb-4 text-sm bg-emerald-50 border border-emerald-300 text-emerald-950';
+                feedback.innerHTML = `<strong>✅ Верно!</strong> Слово «${entry.plainWord}» действительно имеет помету <strong>${entry.type}</strong>.`;
+            } else {
+                feedback.className = 'rounded-xl p-4 mb-4 text-sm bg-rose-50 border border-rose-300 text-rose-950';
+                feedback.innerHTML = `<strong>❌ Не совсем так.</strong> Слово «${entry.plainWord}» относится к разряду <strong>${entry.type}</strong>.`;
+            }
+
+            document.getElementById('nextQuizBtn').classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            quizIndex++;
+            renderQuizQuestion();
+        }
+
+        // Уведомление
+        let toastTimeout;
+        function showToast(message, icon = '✅') {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = message;
+            document.getElementById('toastIcon').textContent = icon;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
