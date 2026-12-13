@@ -553,8 +553,8 @@
  * Сжимает файл изображения в компактный data URL (JPEG) для хранения в Firestore.
  * @param {File} file Выбранный файл из <input type="file">
  * @param {Object} [options]
- * @param {number} [options.maxDimension=700] Макс. ширина или высота в пикселях
- * @param {number} [options.maxBytes=75000] Целевой размер строки data URL в байтах (~75 КБ)
+ * @param {number} [options.maxDimension=600] Макс. ширина или высота в пикселях
+ * @param {number} [options.maxBytes=40000] Целевой размер строки data URL в байтах (~75 КБ)
  * @returns {Promise<string>} Строка "data:image/jpeg;base64,..."
  */
 async function compressImageFile(file, { maxDimension = 700, maxBytes = 75000 } = {}) {
