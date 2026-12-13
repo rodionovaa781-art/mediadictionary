@@ -1650,7 +1650,7 @@ function openDictionaryDB() {
             }
         }
 
-        function handleAddWord(event) {
+        async function handleAddWord(event) {
             event.preventDefault();
 
             const headword = document.getElementById('newHeadword').value.trim();
@@ -1696,23 +1696,30 @@ function openDictionaryDB() {
                 showToast(`Статья «${newEntry.headword}» добавлена в словарь!`);
             };
 
-            const files = Array.from(fileInput.files || []);
-            if (files.length > 0) {
-                const loadedImages = [];
-                files.forEach((file, idx) => {
-                    resizeImageToDataUrl(file, 1000, 0.85, (dataUrl) => {
-                        loadedImages[idx] = {
-                            url: dataUrl,
-                            caption: caption || `Иллюстрация ${idx + 1}: ${cleanPlain}`
-                        };
-                        if (loadedImages.filter(Boolean).length === files.length) {
-                            finalizeEntry(loadedImages);
-                        }
-                    });
-                });
-            } else {
-                finalizeEntry([]);
-            }
+          const files = Array.from(fileInput.files || []);
+  if (files.length > 0) {
+    const loadedImages = [];
+    for (let idx = 0; idx < files.length; idx++) {
+      const file = files[idx];
+      try {
+        const compressedUrl = await compressImageFile(file, {
+          maxDimension: 700,
+          maxBytes: 75000,
+        });
+        loadedImages[idx] = {
+          url: compressedUrl,
+          caption: caption || `Иллюстрация ${idx + 1}: ${cleanPlain}`,
+        };
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Не удалось обработать изображение');
+      }
+    }
+    const validImages = loadedImages.filter(Boolean);
+    finalizeEntry(validImages);
+  } else {
+    finalizeEntry([]);
+  }
         }
 
         // Модальное окно редактирования словарной статьи
