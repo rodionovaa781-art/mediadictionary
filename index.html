@@ -633,11 +633,25 @@ window.subscribeWords = subscribeWords;
                     async pushState(entries, sections) {
                         if (isApplyingRemote) return;
                         try {
-                            await setDoc(stateDocRef, {
-                                entries: JSON.parse(JSON.stringify(entries)),
-                                sections: Array.from(new Set(sections)),
-                                updatedAt: new Date().toISOString()
-                            }, { merge: true });
+                            const cleanEntries = Array.isArray(entries)
+          ? JSON.parse(JSON.stringify(entries))
+          : [];
+        const cleanSections = Array.from(new Set(sections || []));
+
+        await setDoc(
+          metaDocRef,
+          {
+            sections: cleanSections,
+            updatedAt: new Date().toISOString()
+          },
+          { merge: true }
+        );
+
+        for (let i = 0; i < cleanEntries.length; i++) {
+          const item = cleanEntries[i];
+          const wordId = String(item.id ?? `word_${i + 1}`);
+          await saveWordDoc({ ...item, id: wordId });
+        }
                             if (typeof window.updateSaveBadge === 'function') {
                                 window.updateSaveBadge('☁️ Сохранено в облаке');
                             }
@@ -659,20 +673,50 @@ window.subscribeWords = subscribeWords;
                         }
                         return null;
                     },
-                    subscribe(onRemoteData) {
-                        return onSnapshot(stateDocRef, (snap) => {
-                            if (!snap.exists()) return;
-                            const data = snap.data();
-                            isApplyingRemote = true;
-                            try {
-                                onRemoteData(data);
-                            } finally {
-                                setTimeout(() => { isApplyingRemote = false; }, 120);
-                            }
-                        }, (err) => {
-                            console.warn('Firestore snapshot error:', err);
-                        });
-                    }
+                       subscribe(onRemoteData) {
+      let currentEntries = [];
+      let currentSections = [];
+
+      const emit = () => {
+        isApplyingRemote = true;
+        try {
+          onRemoteData({
+            entries: currentEntries,
+            sections: currentSections
+          });
+        } finally {
+          setTimeout(() => { isApplyingRemote = false; }, 120);
+        }
+      };
+
+      const unsubWords = onSnapshot(wordsColRef, (snapshot) => {
+        const list = [];
+        snapshot.forEach((docSnap) => {
+          list.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        currentEntries = list;
+        emit();
+      }, (err) => {
+        console.warn('Firestore words snapshot error:', err);
+      });
+
+      const unsubMeta = onSnapshot(metaDocRef, (snap) => {
+        if (snap.exists()) {
+          const metaData = snap.data() || {};
+          if (Array.isArray(metaData.sections)) {
+            currentSections = metaData.sections;
+            emit();
+          }
+        }
+      }, (err) => {
+        console.warn('Firestore meta snapshot error:', err);
+      });
+
+      return () => {
+        unsubWords();
+        unsubMeta();
+      };
+    },
                 };
 
                 if (typeof window.onCloudBridgeReady === 'function') {
