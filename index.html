@@ -557,91 +557,6 @@
  * @param {number} [options.maxBytes=40000] Целевой размер строки data URL в байтах (~75 КБ)
  * @returns {Promise<string>} Строка "data:image/jpeg;base64,..."
  */
-async function compressImageFile(file, { maxDimension = 700, maxBytes = 75000 } = {}) {
-  if (!file || !file.type.startsWith("image/")) {
-    throw new Error("Выберите файл изображения (JPG, PNG или WEBP).");
-  }
-
-  const dataUrl = await new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error("Не удалось прочитать файл."));
-    reader.readAsDataURL(file);
-  });
-
-  const img = await new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("Не удалось декодировать изображение."));
-    image.src = dataUrl;
-  });
-
-  let width = img.width;
-  let height = img.height;
-
-  // Пропорционально уменьшаем разрешение
-  if (width > maxDimension || height > maxDimension) {
-    if (width >= height) {
-      height = Math.round((height * maxDimension) / width);
-      width = maxDimension;
-    } else {
-      width = Math.round((width * maxDimension) / height);
-      height = maxDimension;
-    }
-  }
-
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-
-  const byteLength = (str) => new Blob([str]).size;
-
-  // Если исходное изображение уже маленькое и в формате JPEG, можно оставить как есть
-  if (file.type === "image/jpeg" && byteLength(dataUrl) <= maxBytes && width === img.width && height === img.height) {
-    return dataUrl;
-  }
-
-  let currentMaxDim = maxDimension;
-  let resultUrl = "";
-
-  // Пробуем подобрать качество; если не влезает — дополнительно уменьшаем размер холста
-  for (let pass = 0; pass < 3; pass++) {
-    let curW = img.width;
-    let curH = img.height;
-    if (curW > currentMaxDim || curH > currentMaxDim) {
-      if (curW >= curH) {
-        curH = Math.round((curH * currentMaxDim) / curW);
-        curW = currentMaxDim;
-      } else {
-        curW = Math.round((curW * currentMaxDim) / curH);
-        curH = currentMaxDim;
-      }
-    }
-
-    canvas.width = curW;
-    canvas.height = curH;
-    ctx.clearRect(0, 0, curW, curH);
-    // Белый фон под картинкой (важно для PNG с прозрачностью при сохранении в JPEG)
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, curW, curH);
-    ctx.drawImage(img, 0, 0, curW, curH);
-
-    let quality = 0.78;
-    resultUrl = canvas.toDataURL("image/jpeg", quality);
-
-    while (byteLength(resultUrl) > maxBytes && quality > 0.35) {
-      quality = Number((quality - 0.1).toFixed(2));
-      resultUrl = canvas.toDataURL("image/jpeg", quality);
-    }
-
-    if (byteLength(resultUrl) <= maxBytes) {
-      return resultUrl;
-    }
-
-    currentMaxDim = Math.round(currentMaxDim * 0.75);
-  }
-
-  return resultUrl;
-}
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -1649,7 +1564,91 @@ function openDictionaryDB() {
                 document.getElementById('addWordModal').classList.add('hidden');
             }
         }
+async function compressImageFile(file, { maxDimension = 700, maxBytes = 75000 } = {}) {
+  if (!file || !file.type.startsWith("image/")) {
+    throw new Error("Выберите файл изображения (JPG, PNG или WEBP).");
+  }
 
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Не удалось прочитать файл."));
+    reader.readAsDataURL(file);
+  });
+
+  const img = await new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Не удалось декодировать изображение."));
+    image.src = dataUrl;
+  });
+
+  let width = img.width;
+  let height = img.height;
+
+  // Пропорционально уменьшаем разрешение
+  if (width > maxDimension || height > maxDimension) {
+    if (width >= height) {
+      height = Math.round((height * maxDimension) / width);
+      width = maxDimension;
+    } else {
+      width = Math.round((width * maxDimension) / height);
+      height = maxDimension;
+    }
+  }
+
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  const byteLength = (str) => new Blob([str]).size;
+
+  // Если исходное изображение уже маленькое и в формате JPEG, можно оставить как есть
+  if (file.type === "image/jpeg" && byteLength(dataUrl) <= maxBytes && width === img.width && height === img.height) {
+    return dataUrl;
+  }
+
+  let currentMaxDim = maxDimension;
+  let resultUrl = "";
+
+  // Пробуем подобрать качество; если не влезает — дополнительно уменьшаем размер холста
+  for (let pass = 0; pass < 3; pass++) {
+    let curW = img.width;
+    let curH = img.height;
+    if (curW > currentMaxDim || curH > currentMaxDim) {
+      if (curW >= curH) {
+        curH = Math.round((curH * currentMaxDim) / curW);
+        curW = currentMaxDim;
+      } else {
+        curW = Math.round((curW * currentMaxDim) / curH);
+        curH = currentMaxDim;
+      }
+    }
+
+    canvas.width = curW;
+    canvas.height = curH;
+    ctx.clearRect(0, 0, curW, curH);
+    // Белый фон под картинкой (важно для PNG с прозрачностью при сохранении в JPEG)
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, curW, curH);
+    ctx.drawImage(img, 0, 0, curW, curH);
+
+    let quality = 0.78;
+    resultUrl = canvas.toDataURL("image/jpeg", quality);
+
+    while (byteLength(resultUrl) > maxBytes && quality > 0.35) {
+      quality = Number((quality - 0.1).toFixed(2));
+      resultUrl = canvas.toDataURL("image/jpeg", quality);
+    }
+
+    if (byteLength(resultUrl) <= maxBytes) {
+      return resultUrl;
+    }
+
+    currentMaxDim = Math.round(currentMaxDim * 0.75);
+  }
+
+  return resultUrl;
+}
         async function handleAddWord(event) {
             event.preventDefault();
 
@@ -1703,8 +1702,8 @@ function openDictionaryDB() {
       const file = files[idx];
       try {
         const compressedUrl = await compressImageFile(file, {
-          maxDimension: 700,
-          maxBytes: 75000,
+          maxDimension: 600,
+          maxBytes: 40000,
         });
         loadedImages[idx] = {
           url: compressedUrl,
