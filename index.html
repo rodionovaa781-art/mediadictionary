@@ -625,7 +625,9 @@ async function migrateMainStateToWords() {
 }
 
 // Разовый запуск миграции — после успешного переноса удалите или закомментируйте эту строку:
-await migrateMainStateToWords();
+                window.saveWordDoc = saveWordDoc;
+window.deleteWordDoc = deleteWordDoc;
+window.subscribeWords = subscribeWords;
                 window.cloudSync = {
                     enabled: true,
                     async pushState(entries, sections) {
